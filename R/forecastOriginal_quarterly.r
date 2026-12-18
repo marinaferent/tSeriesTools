@@ -26,7 +26,7 @@
 #' arimaEstimation=arima(Tbill3M_stationary, order = c(1,0,0))
 #' forecastOriginal_quarterly(arimaEstimation, type, seasonalCoeff, seasonalityType="multiplicative", nQuarters=8, year=1991, quarter=1, saSeries=Tbill3M_sa)
 
-forecastOriginal_quarterly=function(arimaEstimation, type, seasonalCoeff, seasonalityType="none", nQuarters=4, year, quarter, saSeries, predictionIntervals=c(80,90))
+forecastOriginal_quarterly=function(arimaEstimation, type, seasonalCoeff, seasonalityType="none", nQuarters=4, year, quarter, saSeries, predictionIntervals=c(80,90), bootstrap=FALSE, npaths)
 {
   modelOrder=eval(arimaEstimation$call$order)
   if(modelOrder[2]==0)
@@ -37,7 +37,11 @@ forecastOriginal_quarterly=function(arimaEstimation, type, seasonalCoeff, season
   }
   
   #Step 1: Forecast the stationary series
+  if(bootstrap==TRUE){
+    forecast=forecast(arimaEstimation, h=nQuarters, level=predictionIntervals, bootstrap=TRUE, npaths=npaths) #the forecasted values with prediction intervals
+    } else {
   forecast=forecast(arimaEstimation, h=nQuarters, level=predictionIntervals) #the forecasted values with prediction intervals
+    }
   forecast_x_sa_stationary=as.data.frame(forecast)
   forecast_x_sa_stationary_ts=list()
   forecast_x_sa=list()
